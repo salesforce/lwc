@@ -53,4 +53,4 @@ Add any other context about the problem here. If applicable, add screenshots to 
 
 **AI disclosure**
 
-<!-- If an AI agent filed this issue, say so and state its instructions and objective. See the "AI Agent Disclosure" section of AGENTS.md. -->
+<!-- If an AI tool wrote substantial parts of this issue, say so and name the tool. See "AI-Assisted and Agent Contributions" in CONTRIBUTING.md. -->

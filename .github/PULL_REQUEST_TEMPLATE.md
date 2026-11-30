@@ -45,18 +45,23 @@
 ## AI disclosure
 
 <!--
-    Required for every pull request. AI agents: you must complete this section yourself and follow
-    the "AI Agent Disclosure" section of AGENTS.md. Do not present yourself as human.
+    Required for external contributors (anyone who is not a repository maintainer or Salesforce
+    employee). Maintainers and Salesforce employees may delete this section. Autocomplete and
+    spell-checking don't count as AI generation.
+    See "AI-Assisted and Agent Contributions" in CONTRIBUTING.md.
+
+    Remove the incorrect items from the list. If you keep 🤝 or 🤖, fill in the fields below it.
+    If you keep 🧑, remove the fields.
 -->
 
 - 🧑 This pull request was written and submitted by a human without AI generating substantial parts of it.
-- 🤝 A human submitted this pull request, and an AI tool generated substantial parts of it. Tool:
+- 🤝 A human submitted this pull request, and an AI tool generated substantial parts of it.
 - 🤖 An AI agent opened this pull request.
 
-<!--
-    If you chose 🤝 or 🤖, fill in:
-        - Agent/tool and model:
-        - Accountable human (GitHub account) and confirmation that they reviewed the change:
-        - Instructions the agent was given (including any instruction to hide its status):
-        - Objective:
--->
+Tool and model:
+
+Accountable human (GitHub account):
+
+- [ ] The accountable human reviewed this change and can explain it.
+
+Objective (optional):
