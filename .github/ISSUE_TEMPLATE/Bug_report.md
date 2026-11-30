@@ -50,3 +50,7 @@ versions >= 0.17: "lwc-engine": "0.17.2"
 
 **Additional context/Screenshots**
 Add any other context about the problem here. If applicable, add screenshots to help explain.
+
+**AI disclosure**
+
+<!-- If an AI tool wrote substantial parts of this issue, say so and name the tool. See "AI-Assisted and Agent Contributions" in CONTRIBUTING.md. -->

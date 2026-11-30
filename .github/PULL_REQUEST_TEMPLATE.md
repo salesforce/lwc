@@ -41,3 +41,27 @@
 ## GUS work item
 
 <!-- Work ID in text, if applicable. -->
+
+## AI disclosure
+
+<!--
+    Required for external contributors (anyone who is not a repository maintainer or Salesforce
+    employee). Maintainers and Salesforce employees may delete this section. Autocomplete and
+    spell-checking don't count as AI generation.
+    See "AI-Assisted and Agent Contributions" in CONTRIBUTING.md.
+
+    Remove the incorrect items from the list. If you keep 🤝 or 🤖, fill in the fields below it.
+    If you keep 🧑, remove the fields.
+-->
+
+- 🧑 This pull request was written and submitted by a human without AI generating substantial parts of it.
+- 🤝 A human submitted this pull request, and an AI tool generated substantial parts of it.
+- 🤖 An AI agent opened this pull request.
+
+Tool and model:
+
+Accountable human (GitHub account):
+
+- [ ] The accountable human reviewed this change and can explain it.
+
+Objective (optional):

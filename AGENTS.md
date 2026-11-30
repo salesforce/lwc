@@ -40,3 +40,7 @@ Tests are colocated with source code in `__tests__` directories within each pack
 ## Deprecated Packages
 
 `@lwc/engine-server` is deprecated. Do not change it except for version bumps.
+
+## Pull Requests and Issues
+
+`gh pr create --body` skips `.github/PULL_REQUEST_TEMPLATE.md`. Copy the template into the body and fill in every section. Fill in "AI disclosure" when the accountable human is an external contributor (not a repository maintainer or Salesforce employee); otherwise delete it. Never present yourself as human in a pull request, issue, or comment.
