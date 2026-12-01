@@ -56,7 +56,7 @@
         "@lwc/shared": "9.6.1",
         "@lwc/features": "9.6.1",
         "@lwc/signals": "9.6.1",
-        "@rollup/plugin-virtual": "^3.0.2",
-        "parse5": "^8.0.1"
+        "@rollup/plugin-virtual": "^3.0.3",
+        "parse5": "^8.1.1"
     }
 }
