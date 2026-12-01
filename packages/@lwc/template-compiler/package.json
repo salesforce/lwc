@@ -53,7 +53,7 @@
     "dependencies": {
         "@lwc/errors": "9.6.1",
         "@lwc/shared": "9.6.1",
-        "acorn": "~8.18.0",
+        "acorn": "~8.19.0",
         "astring": "~1.9.0",
         "he": "~1.2.0"
     },
@@ -62,6 +62,6 @@
         "@types/estree": "^1.0.8",
         "@types/he": "^1.2.3",
         "estree-walker": "~3.0.3",
-        "parse5": "^8.0.1"
+        "parse5": "^8.1.1"
     }
 }
