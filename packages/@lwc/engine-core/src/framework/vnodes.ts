@@ -141,7 +141,9 @@ export interface VNodeData {
     // due to hoisting optimizations
     readonly props?: Readonly<Record<string, any>>;
     readonly attrs?: Readonly<Record<string, string | number | boolean | null | undefined>>;
-    readonly className?: string;
+    // In API versions without class object binding, the compiler passes the component's raw value through,
+    // so `className` can be any value (string, number, null, an object, ...). See `getMapFromClassName`.
+    readonly className?: unknown;
     readonly style?: string;
     readonly classMap?: Readonly<Record<string, boolean>>;
     readonly styleDecls?: ReadonlyArray<[string, string, boolean]>;
