@@ -31,7 +31,10 @@ export { default as LwcReversePrivateMethodTransform } from './reverse-private-m
  * @param api
  */
 export default function LwcClassTransform(api: BabelAPI): PluginObj<LwcBabelPluginPass> {
-    const { ExportDefaultDeclaration: transformCreateRegisterComponent } = component(api);
+    const {
+        ExportDefaultDeclaration: transformCreateRegisterComponent,
+        ExportNamedDeclaration: transformCreateRegisterComponentAsDefault,
+    } = component(api);
     const { Class: transformDecorators } = decorators(api);
     const { Import: transformDynamicImports } = dynamicImports();
     const { ClassBody: addCompilerVersionNumber } = compilerVersionNumber(api);
@@ -70,6 +73,8 @@ export default function LwcClassTransform(api: BabelAPI): PluginObj<LwcBabelPlug
             ClassBody: addCompilerVersionNumber,
 
             ExportDefaultDeclaration: transformCreateRegisterComponent,
+
+            ExportNamedDeclaration: transformCreateRegisterComponentAsDefault,
         },
     };
 }

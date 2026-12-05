@@ -144,7 +144,7 @@ export default function ({ types: t }: BabelAPI): Visitor<LwcBabelPluginPass> {
         // const __lwc_component_class_internal = registerComponent(cmp, ...);
         // This provides a way to access the component class for other lwc tools
         const classIdentifier = t.identifier(COMPONENT_CLASS_ID);
-        declarationPath.parentPath.insertBefore(
+        statementPath!.insertBefore(
             t.variableDeclaration('const', [
                 t.variableDeclarator(classIdentifier, registerComponentExpression),
             ])
@@ -160,6 +160,37 @@ export default function ({ types: t }: BabelAPI): Visitor<LwcBabelPluginPass> {
                 if (needsComponentRegistration(declaration)) {
                     declaration.replaceWith(createRegisterComponent(declaration, state));
                 }
+            }
+        },
+
+        // `export { Cmp as default }` is an ExportNamedDeclaration, so it needs the same
+        // treatment as `export default Cmp`. It stays a named export rather than being
+        // rewritten, because the two differ in live-binding semantics and in whether
+        // declaration order matters.
+        ExportNamedDeclaration(path, state) {
+            const implicitResolution = !state.opts.isExplicitImport;
+            if (!implicitResolution) {
+                return;
+            }
+            // A re-export such as `export { Cmp as default } from './cmp'` binds another
+            // module's value, so there is nothing in this file to register
+            if (path.node.source) {
+                return;
+            }
+            const specifier = path
+                .get('specifiers')
+                .find(
+                    (s) =>
+                        s.isExportSpecifier() &&
+                        t.isIdentifier(s.node.exported) &&
+                        s.node.exported.name === 'default'
+                );
+            if (!specifier) {
+                return;
+            }
+            const local = (specifier as NodePath<types.ExportSpecifier>).get('local');
+            if (needsComponentRegistration(local)) {
+                local.replaceWith(createRegisterComponent(local, state));
             }
         },
     };
