@@ -127,17 +127,21 @@ const visitors: Visitors = {
         // and switch the @lwc/ssr-runtime implementation wholesale over to the no-generator paradigm.
 
         const { node } = path;
-        if (!node || node.imported.type !== 'Identifier') {
-            throw new Error(
-                'Implementation error: unexpected missing identifier in import specifier'
-            );
-        }
-
         if (
+            !node ||
             path.parent?.type !== 'ImportDeclaration' ||
             path.parent.source.value !== '@lwc/ssr-runtime'
         ) {
             return;
+        }
+
+        // Only the imports added by the compiler reach this point. A component is free to name
+        // its own imports with a string literal, as in `import { 'a-b' as x } from './y.js'`,
+        // and those are none of this visitor's business.
+        if (node.imported.type !== 'Identifier') {
+            throw new Error(
+                'Implementation error: unexpected missing identifier in import specifier'
+            );
         }
 
         if (node.imported.name === 'fallbackTmpl') {
