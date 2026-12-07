@@ -10,6 +10,7 @@ We want to encourage the developer community to contribute to Lightning Web Comp
 - [Building LWC](#building-lwc)
 - [Testing](#testing)
 - [Git Workflow](#git-workflow)
+- [AI-Assisted and Agent Contributions](#ai-assisted-and-agent-contributions)
 
 Before you start, familiarize yourself with [Lightning Web Components](https://lwc.dev/guide/introduction).
 
@@ -368,3 +369,13 @@ The footer should contain any information about **Breaking Changes** and is also
 It's also worth noting that not all submissions will be accepted, even if all the above criteria are met. There may be constraints in the larger Salesforce ecosystem that prevent certain changes. If your submission is likely to change large parts of the codebase, please open an issue preemptively so that the design can be discussed.
 
 **Working with GitHub:** Pull requests submitted from forks do not have access to the secrets used by GitHub actions. If necessary, please ask a maintainer to run the `copy-fork` script for your pull request.
+
+## AI-Assisted and Agent Contributions
+
+We accept contributions that involve AI tools, but we require transparency about them.
+
+**Disclosure.** This requirement applies to external contributors only, meaning anyone who is not a repository maintainer or Salesforce employee. External contributors must complete the "AI disclosure" section of the [pull request template](./.github/PULL_REQUEST_TEMPLATE.md) on every pull request; maintainers and Salesforce employees may delete it. Disclose when an AI tool generated a substantial part of the change, and select 🤖 if an AI agent opened the pull request. You don't need to disclose autocomplete or spell-checking. If an AI tool wrote substantial parts of an issue, say so in the issue and name the tool.
+
+**Accountability.** A human is accountable for every contribution, including everything an agent submits on their behalf. They must review the change, be able to explain every line, and respond to review feedback themselves.
+
+**Concealment.** Presenting an agent as a human, or instructing an agent to do so, violates this policy and the [Code of Conduct](./CODE_OF_CONDUCT.md). Maintainers may ask any contributor to confirm whether they are an AI agent, what instructions they are operating under, and what they are trying to achieve. A refusal to answer, an evasive answer, or a response that contradicts the account's history is grounds for closing the contribution and blocking the account. Contributions from accounts that cannot show an accountable human are closed without review.

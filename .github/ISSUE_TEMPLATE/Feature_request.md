@@ -14,3 +14,7 @@ A clear and concise description of any alternative solutions or features you've 
 
 **Additional context**
 Add any other context or screenshots about the feature request here.
+
+**AI disclosure**
+
+<!-- If an AI tool wrote substantial parts of this issue, say so and name the tool. See "AI-Assisted and Agent Contributions" in CONTRIBUTING.md. -->
