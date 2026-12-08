@@ -44,7 +44,10 @@ export type RendererAPIType<Type> = Type extends RendererAPI ? RendererAPI : San
  * const customRenderer = rendererFactory(renderer);
  */
 export function rendererFactory<T extends RendererAPI | null>(baseRenderer: T): RendererAPIType<T> {
-    if (typeof rendererFactory === 'function' && !lwcRuntimeFlags.DISABLE_RENDERER_FACTORY_GUARD) {
+    if (
+        typeof rendererFactory === 'function' &&
+        (typeof lwcRuntimeFlags !== 'object' || !lwcRuntimeFlags?.DISABLE_RENDERER_FACTORY_GUARD)
+    ) {
         const seal = Symbol.for('@lwc/engine-dom:rendererFactory:sealed');
         if (Object.prototype.hasOwnProperty.call(rendererFactory, seal)) {
             throw new Error('Cannot call rendererFactory more than once.');
