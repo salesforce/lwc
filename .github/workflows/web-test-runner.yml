@@ -51,6 +51,13 @@ jobs:
                     - shadow_mode: native
                       env: DISABLE_SYNTHETIC_SHADOW_SUPPORT_IN_COMPILER=1 DISABLE_STATIC_CONTENT_OPTIMIZATION=1
 
+        # Browsers and their system libraries come preinstalled in the image, so no apt-get runs at
+        # job time. The tag must match the playwright version in yarn.lock.
+        # `--user 1001` matches the runner user that owns the checked-out workspace.
+        container:
+            image: mcr.microsoft.com/playwright:v1.62.1-jammy
+            options: --user 1001
+
         env:
             SHADOW_MODE_OVERRIDE: ${{ matrix.shadow_mode }}
 
@@ -64,40 +71,11 @@ jobs:
                   node-version: ${{ env.NODE_VERSION }}
                   cache: 'yarn'
 
-            - name: Get installed playwright version
-              id: playwright-version
-              run: |
-                  version="$(yarn --silent --json list --depth 0 playwright 2>/dev/null | jq -r '.data.trees[0].name|split("@")[1]')"
-                  echo "version=$version" >> "$GITHUB_OUTPUT"
-
-            - name: Restore playwright cache
-              uses: actions/cache@v4
-              with:
-                  path: |
-                      ~/.cache/ms-playwright
-                  key: ${{ runner.os }}-playwright-${{ steps.playwright-version.outputs.version }}
-
             - name: Install dependencies
               run: yarn install --frozen-lockfile
 
-            - name: Install playwright dependencies
-              run: |
-                  # Flaky and I don't know why, let's just retry 5 times
-                  for i in $(seq 1 5); do
-                    echo "Installing playwright (attempt $i)"
-                    # Timeout because sometimes it hangs forever... :\
-                    if timeout 4m yarn playwright install chrome firefox webkit --with-deps; then
-                      success=true
-                      break
-                    fi
-                    # Wait 30-90 seconds before trying again
-                    [[ $i < 5 ]] && sleep "$((30 + 60 * $RANDOM / 32767))"
-                  done
-                  # Exit with error if all retries failed
-                  if [[ $success != true ]]; then
-                    echo 'Failed to install playwright.'
-                    exit 1
-                  fi
+            - name: Check container has playwright system dependencies
+              run: yarn playwright install-deps --dry-run chromium firefox webkit
 
             - name: Set env vars
               run: echo '${{ matrix.env }}' | tr ' ' '\n' >> "$GITHUB_ENV"
@@ -150,6 +128,11 @@ jobs:
                     - engine_server: 1
                       env: DISABLE_NATIVE_CUSTOM_ELEMENT_LIFECYCLE=1
 
+        # See integration-tests job for why this container is used.
+        container:
+            image: mcr.microsoft.com/playwright:v1.62.1-jammy
+            options: --user 1001
+
         env:
             ENGINE_SERVER: ${{ matrix.engine_server }}
 
@@ -163,40 +146,11 @@ jobs:
                   node-version: ${{ env.NODE_VERSION }}
                   cache: 'yarn'
 
-            - name: Get installed playwright version
-              id: playwright-version
-              run: |
-                  version="$(yarn --silent --json list --depth 0 playwright 2>/dev/null | jq -r '.data.trees[0].name|split("@")[1]')"
-                  echo "version=$version" >> "$GITHUB_OUTPUT"
-
-            - name: Restore playwright cache
-              uses: actions/cache@v4
-              with:
-                  path: |
-                      ~/.cache/ms-playwright
-                  key: ${{ runner.os }}-playwright-${{ steps.playwright-version.outputs.version }}
-
             - name: Install dependencies
               run: yarn install --frozen-lockfile
 
-            - name: Install playwright dependencies
-              run: |
-                  # Flaky and I don't know why, let's just retry 5 times
-                  for i in $(seq 1 5); do
-                    echo "Installing playwright (attempt $i)"
-                    # Timeout because sometimes it hangs forever... :\
-                    if timeout 4m yarn playwright install chrome firefox webkit --with-deps; then
-                      success=true
-                      break
-                    fi
-                    # Wait 30-90 seconds before trying again
-                    [[ $i < 5 ]] && sleep "$((30 + 60 * $RANDOM / 32767))"
-                  done 
-                  # Exit with error if all retries failed
-                  if [[ $success != true ]]; then
-                    echo 'Failed to install playwright.'
-                    exit 1
-                  fi
+            - name: Check container has playwright system dependencies
+              run: yarn playwright install-deps --dry-run chromium firefox webkit
 
             - name: Set env vars
               run: echo '${{ matrix.env }}' | tr ' ' '\n' >> "$GITHUB_ENV"
