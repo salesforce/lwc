@@ -54,7 +54,7 @@
         "@lwc/compiler": "9.7.1",
         "@lwc/module-resolver": "9.7.1",
         "@lwc/shared": "9.7.1",
-        "@rollup/pluginutils": "~5.4.0"
+        "@rollup/pluginutils": "~5.6.0"
     },
     "devDependencies": {
         "@lwc/errors": "9.7.1"
