@@ -51,11 +51,10 @@ jobs:
                     - shadow_mode: native
                       env: DISABLE_SYNTHETIC_SHADOW_SUPPORT_IN_COMPILER=1 DISABLE_STATIC_CONTENT_OPTIMIZATION=1
 
-        # Browsers and their system libraries come preinstalled in the image, so no apt-get runs at
-        # job time. The tag must match the playwright version in yarn.lock.
-        # `--user 1001` matches the runner user that owns the checked-out workspace.
         container:
+            # version in image must match the playwright version in yarn.lock.
             image: mcr.microsoft.com/playwright:v1.62.1-jammy
+            # `--user 1001` matches the runner user that owns the checked-out workspace.
             options: --user 1001
 
         env:
@@ -128,8 +127,8 @@ jobs:
                     - engine_server: 1
                       env: DISABLE_NATIVE_CUSTOM_ELEMENT_LIFECYCLE=1
 
-        # See integration-tests job for why this container is used.
         container:
+            # version in image must match the playwright version in yarn.lock.
             image: mcr.microsoft.com/playwright:v1.62.1-jammy
             options: --user 1001
 
