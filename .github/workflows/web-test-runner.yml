@@ -73,8 +73,14 @@ jobs:
             - name: Install dependencies
               run: yarn install --frozen-lockfile
 
-            - name: Check container has playwright system dependencies
-              run: yarn playwright install-deps --dry-run chromium firefox webkit
+            - name: Check container playwright version matches yarn.lock
+              run: |
+                  image=$(node -p 'JSON.parse(require("fs").readFileSync("/ms-playwright/.docker-info", "utf8")).driverVersion')
+                  lock=$(node -p 'require("playwright-core/package.json").version')
+                  if [ "$image" != "$lock" ]; then
+                      echo "Container image has playwright $image, yarn.lock has $lock. Use image tag v$lock-jammy."
+                      exit 1
+                  fi
 
             - name: Set env vars
               run: echo '${{ matrix.env }}' | tr ' ' '\n' >> "$GITHUB_ENV"
@@ -148,8 +154,14 @@ jobs:
             - name: Install dependencies
               run: yarn install --frozen-lockfile
 
-            - name: Check container has playwright system dependencies
-              run: yarn playwright install-deps --dry-run chromium firefox webkit
+            - name: Check container playwright version matches yarn.lock
+              run: |
+                  image=$(node -p 'JSON.parse(require("fs").readFileSync("/ms-playwright/.docker-info", "utf8")).driverVersion')
+                  lock=$(node -p 'require("playwright-core/package.json").version')
+                  if [ "$image" != "$lock" ]; then
+                      echo "Container image has playwright $image, yarn.lock has $lock. Use image tag v$lock-jammy."
+                      exit 1
+                  fi
 
             - name: Set env vars
               run: echo '${{ matrix.env }}' | tr ' ' '\n' >> "$GITHUB_ENV"
