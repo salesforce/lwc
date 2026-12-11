@@ -1,5 +1,7 @@
+import { createRequire } from 'node:module';
 import { playwrightLauncher } from '@web/test-runner-playwright';
-import { createSauceLabsLauncher } from '@web/test-runner-saucelabs';
+
+const require = createRequire(import.meta.url);
 
 export const startTimeoutMS = 60 * 1000;
 export const endTimeoutMS = 5 * 60 * 1000;
@@ -12,6 +14,9 @@ export function getBrowsers(options) {
                 `SAUCE_USERNAME, SAUCE_ACCESS_KEY, and SAUCE_TUNNEL_ID must be configured in CI`
             );
         }
+        // Loaded lazily: the module detects the local IP on import via `ip route`, which throws
+        // in environments without iproute2 (e.g. the Playwright Docker image).
+        const { createSauceLabsLauncher } = require('@web/test-runner-saucelabs');
         const sauceLabsLauncher = createSauceLabsLauncher(
             {
                 user: options.SAUCE_USERNAME,
