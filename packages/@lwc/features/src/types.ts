@@ -122,6 +122,12 @@ export interface FeatureFlagMap {
      * (default), the original `rendererFactory` throws on every invocation after the first.
      */
     DISABLE_RENDERER_FACTORY_GUARD: FeatureFlagValue;
+
+    /**
+     * Kill-switch: when true, `parseFragment` does no validation. If false or unset,
+     * it throws on invalid input.
+     */
+    ENABLE_LOOSE_PARSE_FRAGMENT: FeatureFlagValue;
 }
 
 export type FeatureFlagName = keyof FeatureFlagMap;
