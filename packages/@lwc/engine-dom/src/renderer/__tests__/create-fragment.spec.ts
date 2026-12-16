@@ -96,21 +96,25 @@ describe('createFragment', () => {
         expect(() => createFragment(html)).toThrow(FORBIDDEN_ERROR);
     });
 
-    describe('with ENABLE_LOOSE_PARSE_FRAGMENT', () => {
-        beforeAll(() => {
-            setFeatureFlagForTest('ENABLE_LOOSE_PARSE_FRAGMENT', true);
-        });
+    // `setFeatureFlagForTest` is a no-op in production, so the flag can't be enabled there.
+    describe.skipIf(process.env.NODE_ENV === 'production')(
+        'with ENABLE_LOOSE_PARSE_FRAGMENT',
+        () => {
+            beforeAll(() => {
+                setFeatureFlagForTest('ENABLE_LOOSE_PARSE_FRAGMENT', true);
+            });
 
-        afterAll(() => {
-            setFeatureFlagForTest('ENABLE_LOOSE_PARSE_FRAGMENT', false);
-        });
+            afterAll(() => {
+                setFeatureFlagForTest('ENABLE_LOOSE_PARSE_FRAGMENT', false);
+            });
 
-        it.each([
-            '<iframe srcdoc="hi"></iframe>',
-            '<template></template>',
-            '<template><iframe srcdoc="hi"></iframe></template>',
-        ])('allows %s', (html) => {
-            expect((createFragment(html) as Element).outerHTML).toBe(html);
-        });
-    });
+            it.each([
+                '<iframe srcdoc="hi"></iframe>',
+                '<template></template>',
+                '<template><iframe srcdoc="hi"></iframe></template>',
+            ])('allows %s', (html) => {
+                expect((createFragment(html) as Element).outerHTML).toBe(html);
+            });
+        }
+    );
 });
