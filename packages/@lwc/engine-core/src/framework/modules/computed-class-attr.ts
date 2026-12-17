@@ -20,14 +20,13 @@ import type { VBaseElement, VStaticPartElement } from '../vnodes';
 
 const classNameToClassMap = create(null);
 
-export function getMapFromClassName(className: string | undefined): Record<string, boolean> {
-    if (isUndefined(className) || isNull(className) || className === '') {
+export function getMapFromClassName(rawClassName: unknown): Record<string, boolean> {
+    if (isUndefined(rawClassName) || isNull(rawClassName) || rawClassName === '') {
         return EmptyObject;
     }
     // computed class names must be string
     // This will throw if className is a symbol or null-prototype object
-    // eslint-disable-next-line @typescript-eslint/restrict-plus-operands
-    className = isString(className) ? className : className + '';
+    const className: string = isString(rawClassName) ? rawClassName : (rawClassName as any) + '';
 
     let map = classNameToClassMap[className];
     if (map) {
