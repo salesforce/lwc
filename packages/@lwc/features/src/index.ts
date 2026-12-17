@@ -32,6 +32,8 @@ const features: FeatureFlagMap = {
     LEGACY_LOCKER_ENABLED: null,
     // Remove in 270
     DISABLE_RENDERER_FACTORY_GUARD: null,
+    // Remove in 272
+    ENABLE_LOOSE_PARSE_FRAGMENT: null,
 };
 
 if (!(globalThis as any).lwcRuntimeFlags) {

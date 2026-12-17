@@ -84,6 +84,11 @@ jobs:
               working-directory: ./packages/@lwc/perf-benchmarks
               run: |
                   echo "Running benchmarks for $GITHUB_REF_NAME against $BENCHMARK_REF"
+                  if [[ -n "$GREP" ]]; then
+                    echo "Filtering benchmarks: $GREP"
+                  else
+                    echo "Running all benchmarks"
+                  fi
                   yarn test:run
               env:
                   GREP: ${{ inputs.grep }}
