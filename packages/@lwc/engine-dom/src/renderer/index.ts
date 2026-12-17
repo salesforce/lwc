@@ -26,11 +26,24 @@ function createComment(content: string): Node {
     return document.createComment(content);
 }
 
+// See W-17015807 & W-24431217
+// The template compiler never emits <template> elements in static content. Rejecting them also
+// avoids having to search their content, which querySelector does not descend into.
+const FORBIDDEN_TAG_REGEX = /<(?:iframe|template)[\s/>]/i;
+
 // Parse the fragment HTML string into DOM
 function createFragment(html: string): Node | null {
     const template = document.createElement('template');
     template.innerHTML = html;
-    return template.content.firstChild;
+    const { content } = template;
+    if (
+        !lwcRuntimeFlags.ENABLE_LOOSE_PARSE_FRAGMENT &&
+        FORBIDDEN_TAG_REGEX.test(html) &&
+        !isNull(content.querySelector('iframe, template'))
+    ) {
+        throw new Error('Illegal parseFragment invocation.');
+    }
+    return content.firstChild;
 }
 
 function insert(node: Node, parent: Node, anchor: Node): void {
