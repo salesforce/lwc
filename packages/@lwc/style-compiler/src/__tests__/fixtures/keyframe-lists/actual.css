@@ -1,0 +1,16 @@
+@keyframes fade {}
+@keyframes slide {}
+
+div {
+    animation-name: fade, external, slide;
+    -webkit-animation-name: slide,fade;
+}
+
+span {
+    animation: 1s steps(2, end) fade,slide 2s, external 3s;
+    -webkit-animation: 1s fade, 2s slide;
+}
+
+p {
+    animation-name: var(--name, fade), slide;
+}
