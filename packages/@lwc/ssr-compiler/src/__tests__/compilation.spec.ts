@@ -136,6 +136,63 @@ export default class Test extends LightningElement {
                 `);
         });
     });
+
+    describe('string literal module names', () => {
+        const filename = path.resolve('component.js');
+        const component = `
+        import { LightningElement } from 'lwc';
+        export default class extends LightningElement {}
+        `;
+
+        test('keeps a string literal export name', () => {
+            const src = `
+            ${component}
+            const value = 1;
+            export { value as 'the-value' };
+            `;
+            const { code } = compileComponentForSSR(src, filename, {});
+            expect(code).toContain('export {value as "the-value"}');
+        });
+
+        test('keeps a string literal name on a re-export', () => {
+            const src = `
+            ${component}
+            export { 'a-b' as other } from './other.js';
+            `;
+            const { code } = compileComponentForSSR(src, filename, {});
+            expect(code).toContain('export {"a-b" as other} from "./other.js"');
+        });
+
+        test('keeps a string literal name on a namespace re-export', () => {
+            const src = `
+            ${component}
+            export * as 'the-namespace' from './other.js';
+            `;
+            const { code } = compileComponentForSSR(src, filename, {});
+            expect(code).toContain('export * as "the-namespace" from "./other.js"');
+        });
+
+        test('keeps a string literal import name', () => {
+            const src = `
+            import { LightningElement } from 'lwc';
+            import { 'a-b' as value } from './other.js';
+            export default class extends LightningElement {}
+            export const used = value;
+            `;
+            const { code } = compileComponentForSSR(src, filename, {});
+            expect(code).toContain('import {"a-b" as value} from "./other.js"');
+        });
+
+        test('escapes a quote inside a string literal name', () => {
+            const src = `
+            ${component}
+            const value = 1;
+            export { value as 'qu"ote' };
+            `;
+            const { code } = compileComponentForSSR(src, filename, {});
+            expect(code).toContain('export {value as "qu\\"ote"}');
+        });
+    });
 });
 
 describe('template compilation', () => {
