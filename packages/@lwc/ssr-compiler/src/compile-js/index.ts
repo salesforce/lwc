@@ -115,9 +115,16 @@ const visitors: Visitors = {
                 // export default class extends LightningElement {}
                 (is.exportDefaultDeclaration(path.parentPath) ||
                     // class Cmp extends LightningElement {}; export default Cmp
+                    // class Cmp extends LightningElement {}; export { Cmp as default }
                     path.scope
                         ?.getBinding(node.id?.name ?? '')
-                        ?.references.some((ref) => is.exportDefaultDeclaration(ref.parent)))
+                        ?.references.some(
+                            (ref) =>
+                                is.exportDefaultDeclaration(ref.parent) ||
+                                (is.exportSpecifier(ref.parent) &&
+                                    is.identifier(ref.parent.exported) &&
+                                    ref.parent.exported.name === 'default')
+                        ))
             ) {
                 state.isLWC = true;
                 state.currentComponent = node;
