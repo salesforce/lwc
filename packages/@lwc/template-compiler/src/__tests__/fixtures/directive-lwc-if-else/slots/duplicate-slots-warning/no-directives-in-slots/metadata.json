@@ -2,7 +2,7 @@
     "warnings": [
         {
             "code": 1082,
-            "message": "LWC1082: <slot> tag can't be associated with if:true, lwc:if, lwc:elseif, lwc:else, for:each, for:of, lwc:slot-data template directives.",
+            "message": "LWC1082: <slot> tag can't be associated with if:true, lwc:if, lwc:elseif, lwc:else, for:each, for:of, lwc:slot-data template directives. For more information, please visit https://sfdc.co/template-directives",
             "level": 1,
             "location": {
                 "line": 2,
@@ -14,7 +14,7 @@
         },
         {
             "code": 1082,
-            "message": "LWC1082: <slot> tag can't be associated with if:true, lwc:if, lwc:elseif, lwc:else, for:each, for:of, lwc:slot-data template directives.",
+            "message": "LWC1082: <slot> tag can't be associated with if:true, lwc:if, lwc:elseif, lwc:else, for:each, for:of, lwc:slot-data template directives. For more information, please visit https://sfdc.co/template-directives",
             "level": 1,
             "location": {
                 "line": 3,
