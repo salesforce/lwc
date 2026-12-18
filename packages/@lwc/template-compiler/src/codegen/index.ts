@@ -10,6 +10,7 @@ import {
     isBooleanAttribute,
     SVG_NAMESPACE,
     LWC_VERSION_COMMENT,
+    MATHML_NAMESPACE,
     isUndefined,
     parseStyleText,
 } from '@lwc/shared';
@@ -638,6 +639,11 @@ function transform(codeGen: CodeGen): t.Expression {
         // SVG handling
         if (element.namespace === SVG_NAMESPACE) {
             data.push(t.property(t.identifier('svg'), t.literal(true)));
+        }
+
+        // MathML handling
+        if (element.namespace === MATHML_NAMESPACE) {
+            data.push(t.property(t.identifier('mathml'), t.literal(true)));
         }
 
         if (addSanitizationHook) {
