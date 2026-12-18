@@ -23,7 +23,11 @@ import type { RollupLog } from 'rollup';
  */
 
 // Compile a component to an HTML string, using the full LWC compilation pipeline
-async function compileComponent(tagName: string, componentName: string) {
+async function compileComponent(
+    tagName: string,
+    componentName: string,
+    enableStaticContentOptimization = true
+) {
     const modulesDir = path.resolve(import.meta.dirname, './modules');
     const componentPath = path.resolve(
         modulesDir,
@@ -49,6 +53,7 @@ async function compileComponent(tagName: string, componentName: string) {
             }),
             lwcRollupPlugin({
                 modules: [{ dir: modulesDir }],
+                enableStaticContentOptimization,
             }),
             replace({
                 preventAssignment: true,
@@ -130,5 +135,17 @@ describe('html serialization', () => {
         expect(warnings[0].message).toContain(
             'LWC1057: xmlns is not valid attribute for div. For more information refer to https://developer.mozilla.org/en-US/docs/Web/HTML/Element/div'
         );
+    });
+
+    it('serializes MathML plus elements correctly', async () => {
+        const { html, warnings } = await compileComponent('x-math-plus', 'x/mathPlus', false);
+        const parsedHtml = parseAndReserialize(html);
+        expect(html).toEqual(
+            '<x-math-plus><math><plus data-id="bar"/><plus data-id="bar"/></math></x-math-plus>'
+        );
+        expect(parsedHtml).toEqual(
+            '<x-math-plus><math><plus data-id="bar"></plus><plus data-id="bar"></plus></math></x-math-plus>'
+        );
+        expect(warnings).toHaveLength(2);
     });
 });

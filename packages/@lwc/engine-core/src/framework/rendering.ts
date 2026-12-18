@@ -19,6 +19,7 @@ import {
     KEY__SHADOW_STATIC,
     keys,
     SVG_NAMESPACE,
+    MATHML_NAMESPACE,
 } from '@lwc/shared';
 
 import { logError } from '../shared/logger';
@@ -241,11 +242,12 @@ function mountElement(
     const {
         sel,
         owner,
-        data: { svg },
+        data: { svg, mathml },
     } = vnode;
     const { createElement } = renderer;
 
-    const namespace = isTrue(svg) ? SVG_NAMESPACE : undefined;
+    const namespace = isTrue(svg) ? SVG_NAMESPACE : isTrue(mathml) ? MATHML_NAMESPACE : undefined;
+
     const elm = (vnode.elm = createElement(sel, namespace));
 
     linkNodeToShadow(elm, owner, renderer);

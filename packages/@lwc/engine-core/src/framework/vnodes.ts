@@ -150,6 +150,7 @@ export interface VNodeData {
     readonly dynamicOn?: Readonly<Record<string, (event: Event) => any>>; // clone of object passed to lwc:on, used to patch event listeners
     readonly dynamicOnRaw?: Readonly<Record<string, (event: Event) => any>>; // object passed to lwc:on, used to verify whether object reference has changed
     readonly svg?: boolean;
+    readonly mathml?: boolean;
     readonly renderer?: RendererAPI;
 }
 
