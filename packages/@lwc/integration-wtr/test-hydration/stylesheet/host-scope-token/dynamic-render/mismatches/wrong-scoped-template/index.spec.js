@@ -12,7 +12,7 @@ export default {
         const child = target.shadowRoot.querySelector('x-child');
         return {
             child,
-            classList: new Set([...child.classList]),
+            hostScopeToken: child.getAttribute('data-lwc-host-scope-token'),
             h1: child.shadowRoot.querySelector('h1'),
         };
     },
@@ -23,6 +23,8 @@ export default {
         // <x-child> is not considered mismatched but its children are
         expect(child).toBe(snapshots.child);
         expect(h1).not.toBe(snapshots.h1);
+        expect(snapshots.hostScopeToken).not.toBeNull();
+        expect(child.classList.contains(snapshots.hostScopeToken)).toBe(false);
 
         expect(
             getComputedStyle(child).getPropertyValue('--from-template').trim().replace(/"/g, "'")
@@ -33,6 +35,7 @@ export default {
             warn: [
                 'Hydration attribute mismatch on: <style> - rendered on server: class="lwc-3hsmkt14797" - expected on client: class="lwc-2fs4h5b0o15"',
                 'Hydration attribute mismatch on: <h1> - rendered on server: class="lwc-3hsmkt14797" - expected on client: class="lwc-2fs4h5b0o15"',
+                'Hydration host scope token mismatch on: <x-child> - rendered on server: class="lwc-3hsmkt14797-host" - expected on client: class="lwc-2fs4h5b0o15-host"',
                 'Hydration completed with errors.',
             ],
         });
