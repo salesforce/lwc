@@ -609,7 +609,7 @@ function transform(codeGen: CodeGen): t.Expression {
         }
 
         // Context
-        if (dom || innerHTML) {
+        if (codeGen.isSyntheticShadow && (dom || innerHTML)) {
             const contextObj = t.objectExpression([
                 t.property(
                     t.identifier('lwc'),

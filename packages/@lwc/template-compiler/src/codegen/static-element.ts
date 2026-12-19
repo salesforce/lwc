@@ -20,6 +20,7 @@ import {
     isElement,
     isStringLiteral,
     isText,
+    isDomDirective,
 } from '../shared/ast';
 import { STATIC_SAFE_DIRECTIVES } from '../shared/constants';
 import { isCustomRendererHookRequired } from '../shared/renderer-hooks';
@@ -32,7 +33,6 @@ import type {
     StaticChildNode,
     Text,
 } from '../shared/types';
-import type { APIVersion } from '@lwc/shared';
 
 // This set keeps track of static safe elements that have dynamic text in their direct children.
 const STATIC_ELEMENT_WITH_DYNAMIC_TEXT_SET = new WeakSet<StaticElement>();
@@ -44,8 +44,9 @@ const STATIC_ELEMENT_TO_DYNAMIC_TEXT_CHILDREN_CACHE = new WeakMap<
     (StaticChildNode | Text[])[]
 >();
 
-function isStaticNode(node: BaseElement, apiVersion: APIVersion): boolean {
+function isStaticNode(node: BaseElement, state: State): boolean {
     let result = true;
+    const { apiVersion, disableSyntheticShadowSupport } = state.config;
     const { namespace = '', attributes, directives, properties } = node;
 
     // SVG is excluded from static content optimization in older API versions due to issues with case sensitivity
@@ -72,7 +73,11 @@ function isStaticNode(node: BaseElement, apiVersion: APIVersion): boolean {
     });
 
     // all directives are static-safe
-    result &&= !directives.some((directive) => !STATIC_SAFE_DIRECTIVES.has(directive.name));
+    result &&= !directives.some(
+        (directive) =>
+            !STATIC_SAFE_DIRECTIVES.has(directive.name) &&
+            !(disableSyntheticShadowSupport && isDomDirective(directive))
+    );
 
     // Sanity check to ensure that only `<input value>`/`<input checked>` are treated as props for elements
     /* v8 ignore start */
@@ -135,7 +140,7 @@ function collectStaticNodes(node: ChildNode, staticNodes: Set<ChildNode>, state:
         nodeIsStaticSafe =
             isBaseElement(node) &&
             !isCustomRendererHookRequired(node, state) &&
-            isStaticNode(node, state.config.apiVersion);
+            isStaticNode(node, state);
 
         if (nodeIsStaticSafe && hasDynamicText) {
             // Track when the static element contains dynamic text.
