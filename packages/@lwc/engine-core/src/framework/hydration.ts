@@ -52,7 +52,7 @@ import { patchProps } from './modules/props';
 import { applyEventListeners } from './modules/events';
 import { patchDynamicEventListeners } from './modules/dynamic-events';
 import { hydrateStaticParts, traverseAndSetElements } from './modules/static-parts';
-import { getScopeTokenClass } from './stylesheet';
+import { getScopeTokenClass, makeHostToken } from './stylesheet';
 import { renderComponent } from './component';
 import { applyRefs } from './modules/refs';
 import { unwrapIfNecessary } from './sanitized-html-content';
@@ -83,6 +83,7 @@ import type { RendererAPI } from './renderer';
 
 // Used as a perf optimization to avoid creating and discarding sets unnecessarily.
 const EMPTY_SET: Classes = new Set<string>();
+const HOST_SCOPE_TOKEN_ATTRIBUTE = 'data-lwc-host-scope-token';
 
 // A function that indicates whether an attribute with the given name should be validated.
 type AttrValidationPredicate = (attrName: string) => boolean;
@@ -125,7 +126,34 @@ function hydrateVM(vm: VM) {
     logOperationStart(OperationId.Patch, vm);
     hydrateChildren(getFirstChild(parentNode), children, parentNode, vm, false);
     logOperationEnd(OperationId.Patch, vm);
+    reconcileHostScopeToken(vm);
     runRenderedCallback(vm);
+}
+
+function reconcileHostScopeToken(vm: VM) {
+    const { elm, context, renderer } = vm;
+    const serverToken = renderer.getAttribute(elm, HOST_SCOPE_TOKEN_ATTRIBUTE);
+    if (isNull(serverToken)) {
+        return;
+    }
+
+    const { hasTokenInClass, stylesheetToken } = context;
+    const clientToken =
+        hasTokenInClass && !isUndefined(stylesheetToken) ? makeHostToken(stylesheetToken) : null;
+    if (serverToken !== clientToken) {
+        // Rendering installed the client token, but the first client render does not know
+        // about the previous server token. Remove it without replacing the host element.
+        renderer.getClassList(elm).remove(serverToken);
+        renderer.removeAttribute(elm, HOST_SCOPE_TOKEN_ATTRIBUTE);
+        hasMismatch = true;
+        if (process.env.NODE_ENV !== 'production') {
+            queueHydrationError(
+                'host scope token',
+                prettyPrintAttribute('class', serverToken),
+                prettyPrintAttribute('class', clientToken)
+            );
+        }
+    }
 }
 
 function hydrateNode(node: Node, vnode: VNode, renderer: RendererAPI): Node | null {
@@ -671,10 +699,8 @@ function validateClassAttr(
         }
     }
 
-    // This tells us which `*-host` scope token was rendered to the element's class.
-    // For now we just ignore any mismatches involving this class.
-    // TODO [#4866]: correctly validate the host scope token class
-    const elmHostScopeToken = renderer.getAttribute(elm, 'data-lwc-host-scope-token');
+    // The child VM reconciles its own host token after rendering its chosen template.
+    const elmHostScopeToken = renderer.getAttribute(elm, HOST_SCOPE_TOKEN_ATTRIBUTE);
     if (!isNull(elmHostScopeToken)) {
         elmClasses.delete(elmHostScopeToken);
         vnodeClasses.delete(elmHostScopeToken);

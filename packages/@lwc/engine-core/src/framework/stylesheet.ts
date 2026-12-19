@@ -75,7 +75,7 @@ function getOrCreateAbortSignal(cssContent: string): AbortSignal | undefined {
     return undefined;
 }
 
-function makeHostToken(token: string) {
+export function makeHostToken(token: string) {
     // Note: if this ever changes, update the `cssScopeTokens` returned by `@lwc/compiler`
     return `${token}-host`;
 }
