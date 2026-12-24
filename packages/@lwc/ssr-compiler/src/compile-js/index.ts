@@ -211,21 +211,26 @@ const visitors: Visitors = {
 
         const node = path.node;
         if (!node?.key) {
-            // Seems to occur for `@wire() [symbol];` -- not sure why
             throw new Error('Unknown state: property definition has no key');
         }
+        const { decorators } = node;
         if (!isKeyIdentifier(node)) {
+            if (node.computed && decorators.length > 0 && isWireDecorator(decorators[0])) {
+                validateUniqueDecorator(decorators);
+                catalogWireAdapters(path, state);
+            }
             return;
         }
 
-        const { decorators } = node;
         validateUniqueDecorator(decorators);
         if (isApiDecorator(decorators[0])) {
             validateApiProperty(node, state);
             state.publicProperties.set(node.key.name, node);
         } else if (isWireDecorator(decorators[0])) {
             catalogWireAdapters(path, state);
-            state.privateProperties.add(node.key.name);
+            if (!node.computed) {
+                state.privateProperties.add(node.key.name);
+            }
         } else {
             state.privateProperties.add(node.key.name);
         }
@@ -244,25 +249,38 @@ const visitors: Visitors = {
     },
     MethodDefinition(path, state) {
         const node = path.node;
-        if (!isKeyIdentifier(node)) {
-            return;
-        }
         // If we mutate any class-methods that are piped through this compiler, then we'll be
         // inadvertently mutating things like Wire adapters.
-        if (!state.currentComponent) {
+        if (!node || !state.currentComponent) {
             return;
         }
 
         const { decorators } = node;
+        if (!isKeyIdentifier(node)) {
+            if (node.computed && decorators.length > 0 && isWireDecorator(decorators[0])) {
+                validateUniqueDecorator(decorators);
+                const isRealMethod = node.kind === 'method';
+                if (!isRealMethod) {
+                    const methodAsProp = b.propertyDefinition(
+                        structuredClone(node.key),
+                        null,
+                        node.computed,
+                        node.static
+                    );
+                    methodAsProp.decorators = structuredClone(decorators);
+                    path.replaceWith(methodAsProp);
+                    return;
+                }
+                catalogWireAdapters(path, state);
+            }
+            return;
+        }
+
         validateUniqueDecorator(decorators);
         if (isApiDecorator(decorators[0])) {
             validateApiMethod(node, state);
             state.publicProperties.set(node.key.name, node);
         } else if (isWireDecorator(decorators[0])) {
-            if (node.computed) {
-                // TODO [W-17758410]: implement
-                throw new Error('@wire cannot be used on computed properties in SSR context.');
-            }
             const isRealMethod = node.kind === 'method';
             // Getters and setters are methods in the AST, but treated as properties by @wire
             // Note that this means that their implementations are ignored!

@@ -68,7 +68,7 @@ export default function wire<
     assert.fail('@wire(adapter, config?) may only be used as a decorator.');
 }
 
-export function internalWireFieldDecorator(key: string): PropertyDescriptor {
+export function internalWireFieldDecorator(key: PropertyKey): PropertyDescriptor {
     return {
         get(this: LightningElement): any {
             const vm = getAssociatedVM(this);

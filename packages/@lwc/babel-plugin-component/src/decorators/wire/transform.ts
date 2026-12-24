@@ -219,8 +219,9 @@ function buildWireConfigValue(t: BabelTypes, wiredValues: WiredValue[]) {
             wireConfig.push(getGeneratedConfig(t, wiredValue));
 
             return t.objectProperty(
-                t.identifier(wiredValue.propertyName),
-                t.objectExpression(wireConfig)
+                wiredValue.propertyKey,
+                t.objectExpression(wireConfig),
+                wiredValue.computed
             );
         })
     );
@@ -270,7 +271,8 @@ const scopedReferenceLookup = (scope: NodePath['scope']) => (name: string) => {
 };
 
 type WiredValue = {
-    propertyName: string;
+    propertyKey: types.ClassProperty['key'];
+    computed: boolean;
     isClassMethod: boolean;
     static?: types.ObjectProperty[];
     params?: types.ObjectProperty[];
@@ -293,13 +295,18 @@ export default function transform(
             NodePath<types.ObjectExpression> | undefined,
         ];
 
-        const propertyName = (path.parentPath.get('key.name') as any).node as string;
+        const parentNode = path.parentPath.node as types.ClassProperty | types.ClassMethod;
         const isClassMethod = path.parentPath.isClassMethod({
             kind: 'method',
         });
+        const propertyKey =
+            !parentNode.computed && t.isIdentifier(parentNode.key)
+                ? t.identifier(parentNode.key.name)
+                : t.removeComments(t.cloneNode(parentNode.key));
 
         const wiredValue: WiredValue = {
-            propertyName,
+            propertyKey,
+            computed: Boolean(parentNode.computed),
             isClassMethod,
         };
 

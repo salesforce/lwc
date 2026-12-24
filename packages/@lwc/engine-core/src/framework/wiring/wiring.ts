@@ -5,7 +5,17 @@
  * For full license text, see the LICENSE file in the repo root or https://opensource.org/licenses/MIT
  */
 
-import { assert, create, isUndefined, ArrayPush, defineProperty, noop } from '@lwc/shared';
+import {
+    ArrayConcat,
+    assert,
+    create,
+    isUndefined,
+    ArrayPush,
+    defineProperty,
+    getOwnPropertySymbols,
+    keys,
+    noop,
+} from '@lwc/shared';
 import { associateReactiveObserverWithVM } from '../mutation-logger';
 import { createReactiveObserver } from '../mutation-tracker';
 import { runWithBoundaryProtection, VMState, getAssociatedVM } from '../vm';
@@ -32,7 +42,7 @@ const WIRE_DEBUG_ENTRY = '@wire';
 
 const WireMetaMap: Map<PropertyDescriptor, WireDef> = new Map();
 
-function createFieldDataCallback(vm: VM, name: string) {
+function createFieldDataCallback(vm: VM, name: PropertyKey) {
     return (value: any) => {
         updateComponentValue(vm, name, value);
     };
@@ -94,7 +104,7 @@ function createConfigWatcher(
 
 function createConnector(
     vm: VM,
-    name: string,
+    name: PropertyKey,
     wireDef: WireDef
 ): {
     connector: WireAdapter;
@@ -110,7 +120,8 @@ function createConnector(
         debugInfo = create(null) as WireDebugInfo;
 
         debugInfo.wasDataProvisionedForConfig = false;
-        vm.debugInfo![WIRE_DEBUG_ENTRY][wiredPropOrMethod] = debugInfo;
+        (vm.debugInfo![WIRE_DEBUG_ENTRY] as Record<PropertyKey, WireDebugInfo>)[wiredPropOrMethod] =
+            debugInfo;
     }
 
     const fieldOrMethodCallback = isUndefined(method)
@@ -256,8 +267,17 @@ export function installWireAdapters(vm: VM) {
     const wiredDisconnecting: VM['context']['wiredDisconnecting'] = (context.wiredDisconnecting =
         []);
 
-    for (const fieldNameOrMethod in wire) {
-        const descriptor = wire[fieldNameOrMethod];
+    if (isUndefined(wire)) {
+        return;
+    }
+
+    const wireKeys: PropertyKey[] = ArrayConcat.call(
+        keys(wire) as PropertyKey[],
+        getOwnPropertySymbols(wire)
+    );
+    for (let i = 0, n = wireKeys.length; i < n; i += 1) {
+        const fieldNameOrMethod = wireKeys[i];
+        const descriptor = (wire as Record<PropertyKey, PropertyDescriptor>)[fieldNameOrMethod];
         const wireDef = WireMetaMap.get(descriptor);
         if (process.env.NODE_ENV !== 'production') {
             assert.invariant(wireDef, `Internal Error: invalid wire definition found.`);

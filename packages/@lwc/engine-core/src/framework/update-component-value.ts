@@ -7,7 +7,7 @@
 import { componentValueMutated } from './mutation-tracker';
 import type { VM } from './vm';
 
-export function updateComponentValue(vm: VM, key: string, newValue: any) {
+export function updateComponentValue(vm: VM, key: PropertyKey, newValue: any) {
     const { cmpFields } = vm;
     if (newValue !== cmpFields[key]) {
         cmpFields[key] = newValue;
