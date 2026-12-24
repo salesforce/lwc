@@ -184,8 +184,16 @@ const bSetWiredProp = esTemplate`
     instance.${/*wire-decorated property*/ is.identifier} = newValue
 `<ExpressionStatement>;
 
+const bSetComputedWiredProp = esTemplate`
+    instance[${/*computed wire-decorated property*/ is.expression}] = newValue
+`<ExpressionStatement>;
+
 const bCallWiredMethod = esTemplate`
     instance.${/*wire-decorated method*/ is.identifier}(newValue)
+`<ExpressionStatement>;
+
+const bCallComputedWiredMethod = esTemplate`
+    instance[${/*computed wire-decorated method*/ is.expression}](newValue)
 `<ExpressionStatement>;
 
 // Object expression must be wrapped in () to be parsed correctly,
@@ -203,9 +211,12 @@ export function bWireAdaptersPlumbing(adapters: WireAdapter[]): ArrayExpression 
     const info = adapters.map(({ adapterId, config, field }) => {
         const actionUponNewValue =
             is.methodDefinition(field) && field.kind === 'method'
-                ? // Validation in compile-js/index.ts `visitors` ensures `key` is an identifier
-                  bCallWiredMethod(field.key as Identifier)
-                : bSetWiredProp(field.key as Identifier);
+                ? field.computed
+                    ? bCallComputedWiredMethod(structuredClone(field.key) as Expression)
+                    : bCallWiredMethod(field.key as Identifier)
+                : field.computed
+                  ? bSetComputedWiredProp(structuredClone(field.key) as Expression)
+                  : bSetWiredProp(field.key as Identifier);
 
         // parsed as expression statement rather than object expression, so let's unwrap
         const { expression } = bWireAdapterInfo(

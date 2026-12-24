@@ -12,6 +12,7 @@ import {
     create,
     defineProperty,
     getOwnPropertyNames,
+    getOwnPropertySymbols,
     isArray,
     isFalse,
     isFunction,
@@ -160,7 +161,7 @@ export interface VM<N = HostNode, E = HostElement> {
      */
     cmpSlots: SlotSet;
     /** The component internal reactive properties. */
-    cmpFields: { [name: string]: any };
+    cmpFields: { [name: PropertyKey]: any };
     /** Flag indicating if the component has been scheduled for rerendering. */
     isScheduled: boolean;
     /** Flag indicating if the component internal should be scheduled for re-rendering. */
@@ -737,7 +738,9 @@ export function runConnectedCallback(vm: VM) {
 }
 
 function hasWireAdapters(vm: VM): boolean {
-    return getOwnPropertyNames(vm.def.wire).length > 0;
+    return (
+        getOwnPropertyNames(vm.def.wire).length > 0 || getOwnPropertySymbols(vm.def.wire).length > 0
+    );
 }
 
 function runDisconnectedCallback(vm: VM) {
