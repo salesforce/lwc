@@ -123,8 +123,9 @@ export class LightningElement implements PropsAvailableAtConstruction {
     }
 
     set className(newVal: any) {
-        this.#props.class = newVal;
-        this.#attrs.class = newVal;
+        const normalizedValue = `${newVal}`;
+        this.#props.class = normalizedValue;
+        this.#attrs.class = normalizedValue;
         mutationTracker.add(this, 'class');
     }
 

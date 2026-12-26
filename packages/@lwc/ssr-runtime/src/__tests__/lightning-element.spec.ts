@@ -1,5 +1,6 @@
 import { describe, it, expect, afterEach, beforeEach } from 'vitest';
 import { LightningElement, SYMBOL__SET_INTERNALS } from '../lightning-element';
+import { renderAttrsNoYield } from '../render';
 
 describe('SSR LightningElement', () => {
     beforeEach(() => {
@@ -13,6 +14,41 @@ describe('SSR LightningElement', () => {
         el[SYMBOL__SET_INTERNALS](props, attrs, new Set());
         return el;
     }
+
+    describe('className reflection', () => {
+        it('coerces assigned values to strings', () => {
+            const stringHintValue = {
+                [Symbol.toPrimitive](hint: string) {
+                    return hint;
+                },
+            };
+            const cases: Array<[unknown, string]> = [
+                [undefined, 'undefined'],
+                [null, 'null'],
+                [0, '0'],
+                [false, 'false'],
+                [stringHintValue, 'string'],
+            ];
+            for (const [value, expected] of cases) {
+                const attrs: any = {};
+                const el = createTestElement({}, attrs);
+                el.className = value;
+                expect(renderAttrsNoYield(el, attrs, undefined, null)).toBe(` class="${expected}"`);
+                expect(el.className).toBe(expected);
+                expect(attrs.class).toBe(expected);
+            }
+        });
+
+        it('throws when assigned a Symbol', () => {
+            const attrs: any = {};
+            const el = createTestElement({}, attrs);
+            expect(() => {
+                el.className = Symbol('class') as any;
+            }).toThrow(TypeError);
+            expect(el.className).toBe('');
+            expect(attrs).toEqual({});
+        });
+    });
 
     describe('Unsupported Environment Methods', () => {
         it('throws appropriate errors for DOM properties', () => {
