@@ -119,12 +119,19 @@ function hydrateVM(vm: VM) {
     resetRefVNodes(vm);
 
     const {
+        elm,
         renderRoot: parentNode,
-        renderer: { getFirstChild },
+        renderer: { getFirstChild, removeAttribute },
     } = vm;
     logOperationStart(OperationId.Patch, vm);
     hydrateChildren(getFirstChild(parentNode), children, parentNode, vm, false);
     logOperationEnd(OperationId.Patch, vm);
+
+    // These attributes only pass information from SSR to hydration. Remove them once they have
+    // been read, so that component authors do not take a dependency on them.
+    removeAttribute(elm, 'data-lwc-host-mutated');
+    removeAttribute(elm, 'data-lwc-host-scope-token');
+
     runRenderedCallback(vm);
 }
 
