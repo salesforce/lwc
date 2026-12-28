@@ -2,7 +2,7 @@
     "warnings": [
         {
             "code": 1077,
-            "message": "LWC1077: Invalid template tag. A directive is expected to be associated with the template tag.",
+            "message": "LWC1077: Invalid template tag. A nested <template> must have a directive, such as lwc:if, for:each, or lwc:slot-data. Add a directive or remove the <template> tag.",
             "level": 1,
             "location": {
                 "line": 2,

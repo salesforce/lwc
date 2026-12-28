@@ -357,7 +357,7 @@ export const ParserDiagnostics = {
     NO_DIRECTIVE_FOUND_ON_TEMPLATE: {
         code: 1077,
         message:
-            'Invalid template tag. A directive is expected to be associated with the template tag.',
+            'Invalid template tag. A nested <template> must have a directive, such as lwc:if, for:each, or lwc:slot-data. Add a directive or remove the <template> tag.',
         level: DiagnosticLevel.Error,
         url: '',
     },
