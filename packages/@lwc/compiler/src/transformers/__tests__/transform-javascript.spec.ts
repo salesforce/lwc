@@ -5,7 +5,7 @@
  * For full license text, see the LICENSE file in the repo root or https://opensource.org/licenses/MIT
  */
 import { noop } from '@lwc/shared';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import { transform, transformSync } from '../transformer';
 import type { TransformOptions } from '../../options';
 import '../../../scripts/test/types';
@@ -330,6 +330,64 @@ describe('file extension support', () => {
         });
     }
     ['.js', '.jsx', '.ts', '.tsx'].forEach(testFileExtensionSupport);
+});
+
+describe('duplicate class members', () => {
+    let warn: MockInstance<Console['warn']>;
+
+    beforeEach(() => {
+        warn = vi.spyOn(console, 'warn').mockReturnValue(undefined);
+    });
+
+    afterEach(() => {
+        warn.mockRestore();
+    });
+
+    it.each([
+        'get book() {} book;',
+        'book() {} set book(value) {}',
+        'book; get book() {} set book(value) {}',
+        `book; 'book'() {}`,
+    ])('warns once for %s, including in error recovery mode', (members) => {
+        transformSync(
+            `import { LightningElement } from 'lwc';
+             export default class extends LightningElement { ${members} }`,
+            'foo.js',
+            { ...BASE_TRANSFORM_OPTIONS, experimentalErrorRecoveryMode: true }
+        );
+        expect(warn).toHaveBeenCalledTimes(1);
+        expect(warn).toHaveBeenCalledWith(
+            expect.stringContaining('LWC1214: Duplicate class member "book"')
+        );
+    });
+
+    it('ignores valid accessor pairs, unrelated keys and classes without a superclass', () => {
+        transformSync(
+            `import { LightningElement } from 'lwc';
+             class Helper { book; book() {} }
+             export default class Foo extends LightningElement {
+                 get book() {} set book(value) {}
+                 static book() {}
+                 #book;
+                 [book]() {}
+             }`,
+            'foo.js',
+            BASE_TRANSFORM_OPTIONS
+        );
+        expect(warn).not.toHaveBeenCalled();
+    });
+
+    it('warns at the conflicting member without preventing compilation', () => {
+        const source = `import { LightningElement } from 'lwc';
+export default class Foo extends LightningElement {
+    book;
+    book() {}
+}`;
+        const { code, warnings } = transformSync(source, 'foo.js', BASE_TRANSFORM_OPTIONS);
+        expect(code).toContain('registerComponent');
+        expect(warnings).toBeUndefined();
+        expect(warn).toHaveBeenCalledWith(expect.stringMatching(/LWC1214: .*"book".*foo\.js:4:5/));
+    });
 });
 
 describe('errorRecoveryMode', () => {
