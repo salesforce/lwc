@@ -11,6 +11,14 @@ import { DiagnosticLevel, type LWCErrorInfo } from '../../shared/types';
  */
 
 export const LWCClassErrors = {
+    DUPLICATE_CLASS_MEMBER: {
+        code: 1214,
+        message:
+            'Duplicate class member "{0}". Use a field, a method, or a getter/setter pair, not a combination of these.',
+        url: 'https://lwc.dev/guide/error_codes#lwc1214',
+        level: DiagnosticLevel.Warning,
+    },
+
     INVALID_DYNAMIC_IMPORT_SOURCE_STRICT: {
         code: 1121,
         message:

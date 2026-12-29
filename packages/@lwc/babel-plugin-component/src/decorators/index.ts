@@ -5,7 +5,7 @@
  * For full license text, see the LICENSE file in the repo root or https://opensource.org/licenses/MIT
  */
 import { addNamed } from '@babel/helper-module-imports';
-import { DecoratorErrors } from '@lwc/errors';
+import { DecoratorErrors, generateErrorMessage, LWCClassErrors } from '@lwc/errors';
 import { APIFeature, getAPIVersionFromNumber, isAPIFeatureEnabled } from '@lwc/shared';
 import { DECORATOR_TYPES, LWC_PACKAGE_ALIAS, REGISTER_DECORATORS_ID } from '../constants';
 import { handleError, isClassMethod, isGetterClassMethod, isSetterClassMethod } from '../utils';
@@ -268,6 +268,45 @@ function getMetadataObjectPropertyList(
     return list;
 }
 
+function warnOnDuplicateMembers(items: NodePath<ClassBodyItem>[], state: LwcBabelPluginPass) {
+    const seen = new Map<string, 'field' | 'method' | 'accessor' | 'warned'>();
+    for (const item of items) {
+        if (!item.isClassMethod() && !item.isClassProperty()) {
+            continue;
+        }
+        const { node } = item;
+        const { key } = node;
+        if (
+            node.static ||
+            node.computed ||
+            (key.type !== 'Identifier' && key.type !== 'StringLiteral')
+        ) {
+            continue;
+        }
+        const name = key.type === 'Identifier' ? key.name : key.value;
+        const kind =
+            node.type === 'ClassProperty'
+                ? 'field'
+                : node.kind === 'method'
+                  ? 'method'
+                  : 'accessor';
+        const previous = seen.get(name);
+        if (previous === undefined) {
+            seen.set(name, kind);
+        } else if (previous !== kind && previous !== 'warned') {
+            // A getter and setter can both conflict with the same field. Warn only once.
+            seen.set(name, 'warned');
+            const message = generateErrorMessage(LWCClassErrors.DUPLICATE_CLASS_MEMBER, [name]);
+            const start = key.loc?.start;
+            const position = start ? `:${start.line}:${start.column + 1}` : '';
+            const location = state.filename ? ` (${state.filename}${position})` : '';
+            // Keep the warning non-fatal even for builds that treat Rollup warnings as errors.
+            // eslint-disable-next-line no-console
+            console.warn(`${message}${location}`);
+        }
+    }
+}
+
 function decorators({ types: t }: BabelAPI): Visitor<LwcBabelPluginPass> {
     function createRegisterDecoratorsCallExpression(
         path: NodePath<types.Class>,
@@ -317,6 +356,10 @@ function decorators({ types: t }: BabelAPI): Visitor<LwcBabelPluginPass> {
                 .filter((meta) => meta !== null);
 
             validate(decoratorMetas, state);
+
+            if (node.superClass) {
+                warnOnDuplicateMembers(classBodyItems, state);
+            }
 
             const metaPropertyList = getMetadataObjectPropertyList(
                 t,
