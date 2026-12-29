@@ -33,7 +33,7 @@ import {
     resetTemplateObserverAndUnsubscribe,
     supportsSyntheticElementInternals,
 } from './component';
-import { addCallbackToNextTick, EmptyArray, EmptyObject } from './utils';
+import { addCallbackToNextTick, assertNotProd, EmptyArray, EmptyObject } from './utils';
 import { invokeComponentCallback, invokeComponentConstructor } from './invoker';
 import { getComponentInternalDef } from './def';
 import {
@@ -636,6 +636,34 @@ export function runRenderedCallback(vm: VM) {
 
 let rehydrateQueue: VM[] = [];
 
+// A runaway renderedCallback can keep the microtask queue busy indefinitely. Count
+// scheduled re-renders per VM until the browser gets a chance to run a timer again.
+const MAX_RERENDERS = 1000;
+let rerenderCounts: WeakMap<VM, number> | undefined;
+
+function checkForRenderLoop(vm: VM) {
+    assertNotProd();
+    if (isUndefined(rerenderCounts)) {
+        rerenderCounts = new WeakMap();
+        setTimeout(() => {
+            rerenderCounts = undefined;
+        }, 0);
+    }
+    const count = rerenderCounts.get(vm) ?? 0;
+    if (count >= MAX_RERENDERS) {
+        // We're skipping renderComponent. Leave this VM able to schedule a later update.
+        vm.isDirty = false;
+        vm.isScheduled = false;
+        const error = new Error(
+            `Exceeded ${MAX_RERENDERS} consecutive re-renders for ${vm}. ` +
+                `Check for reactive state changes in renderedCallback().`
+        );
+        addErrorComponentStack(vm, error);
+        throw error;
+    }
+    rerenderCounts.set(vm, count + 1);
+}
+
 function flushRehydrationQueue() {
     // Gather the logs before rehydration starts so they can be reported at the end of rehydration.
     // Note that we also clear all existing logs at this point so that subsequent re-renders start from a clean slate.
@@ -658,6 +686,9 @@ function flushRehydrationQueue() {
             // We want to prevent rehydration from occurring when nodes are detached from the DOM as this can trigger
             // unintended side effects, like lifecycle methods being called multiple times.
             if (vm.state === VMState.connected) {
+                if (process.env.NODE_ENV !== 'production' && process.env.IS_BROWSER && vm.isDirty) {
+                    checkForRenderLoop(vm);
+                }
                 rehydrate(vm);
             }
         } catch (error) {
