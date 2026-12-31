@@ -1,0 +1,11 @@
+<template>
+    <ul>
+        <template for:each={words} for:item="word">
+            <li key={word}>
+                <template iterator:letter={word}>
+                    <span key={letter.value}>{letter.value}</span>
+                </template>
+            </li>
+        </template>
+    </ul>
+</template>
